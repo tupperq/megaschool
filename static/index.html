@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagram Recognition System</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Система распознавания диаграмм</h1>
+            <p class="subtitle">BPMN, UML, Блок-схемы → Нумерованный список шагов</p>
+        </header>
+
+        <main>
+            <!-- Вкладки -->
+            <div class="tabs">
+                <button class="tab-button active" onclick="showTab('analyze')">Анализ диаграммы</button>
+                <button class="tab-button" onclick="showTab('generate')">Генерация диаграммы</button>
+            </div>
+
+            <!-- Вкладка анализа -->
+            <div id="analyze-tab" class="tab-content active">
+                <div class="upload-section">
+                    <h2>Загрузить диаграмму</h2>
+                    <div class="upload-area" id="dropZone">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <p>Перетащите изображение сюда или</p>
+                        <input type="file" id="fileInput" accept="image/*" style="display: none">
+                        <button onclick="document.getElementById('fileInput').click()">Выбрать файл</button>
+                    </div>
+                    
+                    <div id="previewSection" style="display: none;">
+                        <h3>Предпросмотр:</h3>
+                        <img id="imagePreview" alt="Preview">
+                    </div>
+                    
+                    <div class="options">
+                        <label>
+                            Тип диаграммы:
+                            <select id="diagramType">
+                                <option value="auto">Авто</option>
+                                <option value="bpmn">BPMN</option>
+                                <option value="uml">UML</option>
+                                <option value="flowchart">Блок-схема</option>
+                            </select>
+                        </label>
+                    </div>
+                    
+                    <button id="analyzeButton" class="primary-button" onclick="analyzeImage()">
+                        Анализировать
+                    </button>
+                </div>
+
+                <div id="resultsSection" style="display: none;">
+                    <h2>Результаты</h2>
+                    
+                    <div id="loadingIndicator" class="loading" style="display: none;">
+                        <div class="spinner"></div>
+                        <p>Обработка диаграммы...</p>
+                    </div>
+                    
+                    <div id="results" style="display: none;">
+                        <div class="result-card">
+                            <h3>Распознанные шаги процесса</h3>
+                            <div id="steps" class="steps-list"></div>
+                        </div>
+                        
+                        <div class="result-card">
+                            <h3>Текст для копирования</h3>
+                            <div id="description" class="description-text" style="white-space: pre-wrap; font-family: monospace; background: #f5f5f5; padding: 15px; border-radius: 8px;"></div>
+                            <button onclick="copySteps()" style="margin-top: 10px;">Копировать текст</button>
+                        </div>
+                        
+                        <div class="result-card">
+                            <h3>Информация</h3>
+                            <div id="metadata" class="metadata-grid"></div>
+                        </div>
+                    </div>
+                    
+                    <div id="errorMessage" class="error-message" style="display: none;"></div>
+                </div>
+            </div>
+
+            <!-- Вкладка генерации -->
+            <div id="generate-tab" class="tab-content">
+                <div class="generate-section">
+                    <h2>Генерация диаграммы из текста</h2>
+                    
+                    <textarea id="processDescription" placeholder="Введите описание процесса...&#10;&#10;Пример:&#10;1. Начало процесса&#10;2. Проверка данных&#10;3. Если данные корректны, то обработка&#10;4. Иначе - возврат к вводу&#10;5. Завершение процесса" rows="10"></textarea>
+                    
+                    <div class="options">
+                        <label>
+                            Формат:
+                            <select id="outputFormat">
+                                <option value="mermaid">Mermaid</option>
+                                <option value="plantuml">PlantUML</option>
+                            </select>
+                        </label>
+                        
+                        <label>
+                            Тип:
+                            <select id="genDiagramType">
+                                <option value="flowchart">Блок-схема</option>
+                                <option value="bpmn">BPMN</option>
+                                <option value="sequence">Sequence</option>
+                            </select>
+                        </label>
+                    </div>
+                    
+                    <button class="primary-button" onclick="generateDiagram()">
+                        Генерировать диаграмму
+                    </button>
+                    
+                    <div id="generateResults" style="display: none;">
+                        <h3>Сгенерированная диаграмма</h3>
+                        <p id="formatInfo" style="color: #666; font-size: 0.9em;"></p>
+                        <div class="code-block">
+                            <pre id="diagramCode"></pre>
+                        </div>
+                        <div class="button-group">
+                            <button onclick="copyToClipboard()">Копировать код</button>
+                            <button onclick="openMermaidLive()" class="secondary-button">Открыть в Mermaid Live</button>
+                        </div>
+                        <p style="margin-top: 10px; font-size: 0.85em; color: #888;">
+                            Для PlantUML используйте <a href="https://www.plantuml.com/plantuml/uml" target="_blank">plantuml.com</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Diagram Recognition System v1.0.0 | SwiGLUdiki Team</p>
+        </footer>
+    </div>
+
+    <script src="/static/js/main.js"></script>
+</body>
+</html>

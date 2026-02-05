@@ -1,0 +1,84 @@
+# Dockerfile для GPU-режима
+FROM nvidia/cuda:12.1.0-runtime-ubuntu22.04
+
+LABEL maintainer="SwiGLUdiki Team"
+LABEL description="Diagram Recognition System - GPU version"
+
+# Устанавливаем Python и системные зависимости
+RUN apt-get update && apt-get install -y \
+    python3.11 \
+    python3-pip \
+    libgl1-mesa-glx \
+    libglib2.0-0 \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Создаём симлинк для python
+RUN ln -s /usr/bin/python3.11 /usr/bin/python
+
+# Рабочая директория
+WORKDIR /app
+
+# Копируем requirements
+COPY requirements.txt .
+
+# Модифицируем requirements для GPU версии
+RUN sed -i 's/paddlepaddle==2.6.0/paddlepaddle-gpu==2.6.0/g' requirements.txt
+
+# Устанавливаем Python зависимости
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Копируем код приложения
+COPY src/ ./src/
+COPY main.py .
+COPY .env.example .env
+
+# Создаём необходимые директории
+RUN mkdir -p models data uploads static logs
+
+# Устанавливаем Ollama
+RUN curl -fsSL https://ollama.com/install.sh | sh
+
+# Переменные окружения для GPU
+ENV PYTHONUNBUFFERED=1
+ENV USE_GPU=true
+ENV GPU_DEVICE=0
+ENV HOST=0.0.0.0
+ENV PORT=8000
+ENV CUDA_VISIBLE_DEVICES=0
+
+# Открываем порты
+EXPOSE 8000
+EXPOSE 11434
+
+# Создаём entrypoint скрипт
+RUN echo '#!/bin/bash\n\
+set -e\n\
+\n\
+# Проверяем доступность GPU\n\
+if command -v nvidia-smi &> /dev/null; then\n\
+  echo "GPU Information:"\n\
+  nvidia-smi\n\
+else\n\
+  echo "Warning: nvidia-smi not found, GPU may not be available"\n\
+fi\n\
+\n\
+# Запускаем Ollama в фоне\n\
+ollama serve &\n\
+OLLAMA_PID=$!\n\
+\n\
+# Ждём запуска Ollama\n\
+echo "Waiting for Ollama to start..."\n\
+sleep 5\n\
+\n\
+# Загружаем модель если её нет\n\
+if ! ollama list | grep -q "${OLLAMA_MODEL:-qwen2.5:7b-instruct-q4_K_M}"; then\n\
+  echo "Downloading model ${OLLAMA_MODEL:-qwen2.5:7b-instruct-q4_K_M}..."\n\
+  ollama pull ${OLLAMA_MODEL:-qwen2.5:7b-instruct-q4_K_M}\n\
+fi\n\
+\n\
+# Запускаем приложение\n\
+exec python main.py\n\
+' > /app/entrypoint.sh && chmod +x /app/entrypoint.sh
+
+ENTRYPOINT ["/app/entrypoint.sh"]

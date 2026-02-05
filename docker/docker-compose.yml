@@ -1,0 +1,106 @@
+version: '3.8'
+
+services:
+  # CPU версия сервиса
+  diagram-api-cpu:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: diagram-recognition-cpu
+    ports:
+      - "8000:8000"
+      - "11434:11434"
+    environment:
+      - USE_GPU=false
+      - OLLAMA_MODEL=qwen2.5:7b-instruct-q4_K_M
+      - LOG_LEVEL=INFO
+      - DEBUG=false
+    volumes:
+      - ../models:/app/models
+      - ../uploads:/app/uploads
+      - ../data:/app/data
+      - ollama-data:/root/.ollama
+    deploy:
+      resources:
+        limits:
+          cpus: '8'
+          memory: 8G
+        reservations:
+          memory: 4G
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+
+  # GPU версия сервиса (опционально)
+  diagram-api-gpu:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.gpu
+    container_name: diagram-recognition-gpu
+    ports:
+      - "8001:8000"
+      - "11435:11434"
+    environment:
+      - USE_GPU=true
+      - GPU_DEVICE=0
+      - OLLAMA_MODEL=qwen2.5:7b-instruct-q4_K_M
+      - LOG_LEVEL=INFO
+      - DEBUG=false
+    volumes:
+      - ../models:/app/models
+      - ../uploads:/app/uploads
+      - ../data:/app/data
+      - ollama-data-gpu:/root/.ollama
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+    profiles:
+      - gpu
+
+  # Redis для кэширования (опционально)
+  redis:
+    image: redis:7-alpine
+    container_name: diagram-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    restart: unless-stopped
+    profiles:
+      - cache
+
+volumes:
+  ollama-data:
+    driver: local
+  ollama-data-gpu:
+    driver: local
+  redis-data:
+    driver: local
+
+# Сети
+networks:
+  default:
+    name: diagram-network

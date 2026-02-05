@@ -1,0 +1,25 @@
+# Backend
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+pydantic==2.5.3
+pydantic-settings==2.1.0
+python-multipart==0.0.6
+
+# Image processing (only minimal dependencies)
+numpy==1.26.3
+pillow==10.2.0
+
+# LLM (multimodal)
+ollama==0.1.6
+requests==2.31.0
+
+# Utilities
+python-dotenv==1.0.0
+loguru==0.7.2
+tqdm==4.66.1
+
+# Metrics and evaluation
+scikit-learn==1.4.0
+
+# Optional: Caching
+redis==5.0.1

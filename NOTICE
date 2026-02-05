@@ -1,0 +1,132 @@
+Diagram Recognition System
+Copyright (c) 2026 SwiGLUdiki Team
+
+This software includes components from the following open-source projects:
+
+================================================================================
+
+OpenCV (Apache License 2.0)
+Copyright (c) OpenCV team
+https://opencv.org/
+Used for image processing and computer vision operations.
+
+--------------------------------------------------------------------------------
+
+PaddleOCR (Apache License 2.0)
+Copyright (c) PaddlePaddle Authors
+https://github.com/PaddlePaddle/PaddleOCR
+Used for optical character recognition (OCR).
+
+--------------------------------------------------------------------------------
+
+PaddlePaddle (Apache License 2.0)
+Copyright (c) Baidu, Inc.
+https://github.com/PaddlePaddle/Paddle
+Deep learning framework for PaddleOCR.
+
+--------------------------------------------------------------------------------
+
+Qwen2.5 (Apache License 2.0)
+Copyright (c) Alibaba Cloud
+https://github.com/QwenLM/Qwen2.5
+Large language model for diagram description generation.
+
+--------------------------------------------------------------------------------
+
+FastAPI (MIT License)
+Copyright (c) Sebastián Ramírez
+https://github.com/tiangolo/fastapi
+Web framework for the REST API.
+
+--------------------------------------------------------------------------------
+
+NetworkX (BSD 3-Clause License)
+Copyright (c) NetworkX Developers
+https://github.com/networkx/networkx
+Graph analysis library for diagram structure processing.
+
+--------------------------------------------------------------------------------
+
+NumPy (BSD 3-Clause License)
+Copyright (c) NumPy Developers
+https://numpy.org/
+Numerical computing library.
+
+--------------------------------------------------------------------------------
+
+scikit-image (BSD 3-Clause License)
+Copyright (c) scikit-image team
+https://github.com/scikit-image/scikit-image
+Image processing library.
+
+--------------------------------------------------------------------------------
+
+scikit-learn (BSD 3-Clause License)
+Copyright (c) scikit-learn developers
+https://scikit-learn.org/
+Machine learning library used for text similarity metrics.
+
+--------------------------------------------------------------------------------
+
+Pillow (HPND License)
+Copyright (c) Alex Clark and Contributors
+https://github.com/python-pillow/Pillow
+Python Imaging Library fork.
+
+--------------------------------------------------------------------------------
+
+Uvicorn (BSD 3-Clause License)
+Copyright (c) Encode OSS
+https://github.com/encode/uvicorn
+ASGI server implementation.
+
+--------------------------------------------------------------------------------
+
+Pydantic (MIT License)
+Copyright (c) Samuel Colvin
+https://github.com/pydantic/pydantic
+Data validation library.
+
+--------------------------------------------------------------------------------
+
+Ollama (MIT License)
+Copyright (c) Ollama team
+https://github.com/ollama/ollama-python
+Python client for Ollama LLM runtime.
+
+--------------------------------------------------------------------------------
+
+Loguru (MIT License)
+Copyright (c) Delgan
+https://github.com/Delgan/loguru
+Logging library with colored output.
+
+--------------------------------------------------------------------------------
+
+python-dotenv (BSD 3-Clause License)
+Copyright (c) Saurabh Kumar
+https://github.com/theskumar/python-dotenv
+Environment variable management.
+
+--------------------------------------------------------------------------------
+
+tqdm (MIT / MPL 2.0 dual-license)
+Copyright (c) tqdm developers
+https://github.com/tqdm/tqdm
+Progress bar library.
+
+--------------------------------------------------------------------------------
+
+requests (Apache License 2.0)
+Copyright (c) Kenneth Reitz
+https://github.com/psf/requests
+HTTP library for Python.
+
+================================================================================
+
+For detailed license information, see docs/LICENSES.md
+
+All dependencies are used in compliance with their respective licenses.
+This product includes software developed by third parties.
+
+================================================================================
